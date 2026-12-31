@@ -1,0 +1,28 @@
+# Baseline run. Every robustness variant is a copy of this file with one setting changed.
+name: kappa_0p1
+
+data:
+  hfce_catalogue: "5206.0"
+  # Matched against the ABS "Table Description" metadata column.
+  hfce_table_match: "Household Final Consumption Expenditure"
+  series_type: "Seasonally Adjusted"
+  # Category names to drop, spelled as `infl inspect` prints them.
+  # Totals are dropped automatically. Example: ["Electricity, gas and other fuel"]
+  exclude_categories: []
+  sample_start: "1985Q1"
+
+model:
+  lags: 4          # quarters of lags in each bivariate VAR
+  window: 48       # rolling window length in quarters (12 years, as in RBA 2023)
+  kappa: 0.1
+  # Quarters left out of each window's fit and variance estimate (inclusive range).
+  exclude_from_fit: ["2020Q2", "2021Q4"]
+
+benchmark:
+  test_start: "2024Q1"
+  ar_lags: 4
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  outputs: outputs

@@ -1,0 +1,38 @@
+---
+title: "Demand or supply? Decomposing Australia's 2026 inflation rebound"
+author: "Aiden Deuchar"
+date: today
+format:
+  html: default
+  pdf: default
+execute:
+  echo: false
+jupyter: python3
+---
+
+```{python}
+import pandas as pd
+from pathlib import Path
+
+headline = pd.read_parquet(Path("../data/processed/headline_baseline.parquet"))
+headline.index = pd.PeriodIndex(headline.index, freq="Q")
+latest = headline.dropna().iloc[-1]
+```
+
+## Summary
+
+<!-- Two or three sentences: the 2026 split and what it means for the cash rate. -->
+
+## Why it matters
+
+## Method
+
+## Results
+
+![Year-ended household inflation by driver](../outputs/figures/headline.png)
+
+## Robustness
+
+## What it means for the RBA
+
+## Limitations
