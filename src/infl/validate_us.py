@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import urllib.request
+from collections.abc import Iterable
 from dataclasses import replace
 from pathlib import Path
 
@@ -57,10 +58,10 @@ def _download(url: str) -> bytes:
         return r.read()
 
 
-def parse_bea(raw: bytes) -> pd.DataFrame:
+def parse_bea(raw: bytes, stems: Iterable[str] = tuple(CATEGORIES)) -> pd.DataFrame:
     """Long frame of series, date (text) and value, for the categories used here."""
     df = pd.read_csv(io.BytesIO(raw), names=["series", "date", "value"], header=0, dtype=str)
-    wanted = {f"{stem}{kind}" for stem in CATEGORIES for kind in ("RC", "RG")}
+    wanted = {f"{stem}{kind}" for stem in stems for kind in ("RC", "RG")}
     df = df[df["series"].isin(wanted)].reset_index(drop=True)
     missing = wanted - set(df["series"])
     if missing:

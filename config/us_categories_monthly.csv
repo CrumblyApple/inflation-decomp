@@ -1,0 +1,132 @@
+stem,category,group
+DNEA,New autos,DMOT
+DNWT,New light trucks,DMOT
+DNPU,Used autos,DMOT
+DUTR,Used light trucks,DMOT
+DTAT,Tires,DMOT
+DPAA,Accessories and parts,DMOT
+DFNR,Furniture,DFDH
+DCLF,"Clocks, lamps, lighting fixtures, and other household decorative items",DFDH
+DFLR,Carpets and other floor coverings,DFDH
+DWCT,Window coverings,DFDH
+DMHA,Major household appliances,DFDH
+DSEA,Small electric household appliances,DFDH
+DCHN,Dishes and flatware,DFDH
+DNEC,Nonelectric cookware and tableware,DFDH
+DHDW,"Tools, hardware, and supplies",DFDH
+DLWN,Outdoor equipment and supplies,DFDH
+DVAA,Video and audio equipment,DREQ
+DCAM,Photographic equipment,DREQ
+DIPE,Information processing equipment,DREQ
+DSPG,"Sporting equipment, supplies, guns, and ammunition (part of 80)",DREQ
+DMCY,Motorcycles,DREQ
+DBCY,Bicycles and accessories,DREQ
+DBAR,"Pleasure boats, aircraft, and other recreational vehicles",DREQ
+DRBK,Recreational books (part of 90),DREQ
+DMSC,Musical instruments (part of 80),DREQ
+DJLY,Jewelry,DODG
+DWTC,Watches,DODG
+DTME,Therapeutic medical equipment,DODG
+DEYE,Corrective eyeglasses and contact lenses,DODG
+DEBK,Educational books (96),DODG
+DLUG,Luggage and similar personal items (part of 119),DODG
+DTCE,Telephone and related communication equipment,DODG
+DFOF,Food purchased for off-premises consumption,DFXA
+DNBV,Nonalcoholic beverages purchased for off-premises consumption,DFXA
+DLIQ,Spirits,DFXA
+DWIN,Wine,DFXA
+DMLT,Beer,DFXA
+DFFD,Food produced and consumed on farms (6),DFXA
+DWGC,Women's and girls' clothing,DCLO
+DMBC,Men's and boys' clothing,DCLO
+DCIC,Children's and infants' clothing,DCLO
+DCSM,Clothing materials,DCLO
+DMIC,Standard clothing issued to military personnel,DCLO
+DSHU,Shoes and other footwear,DCLO
+DGAS,Gasoline and other motor fuel,DGOE
+DLUB,Lubricants and fluids,DGOE
+DOIL,Fuel oil,DGOE
+DLPF,Other fuels,DGOE
+DPNP,Pharmaceutical products,DONG
+DOMP,Other medical products,DONG
+DDOL,"Games, toys, and hobbies",DONG
+DPRP,Pets and related products,DONG
+DFLO,"Flowers, seeds, and potted plants",DONG
+DFLM,Film and photographic supplies,DONG
+DCLE,Household cleaning products,DONG
+DPAP,Household paper products,DONG
+DLIN,Household linens,DONG
+DSEW,Sewing items,DONG
+DMHP,Miscellaneous household products,DONG
+DOPH,"Hair, dental, shaving, and miscellaneous personal care products except electrical products",DONG
+DCOS,Cosmetic / perfumes / bath / nail preparations and implements,DONG
+DEAP,Electric appliances for personal care,DONG
+DTOB,Tobacco (127),DONG
+DMAG,Newspapers and periodicals,DONG
+DSTY,Stationery and miscellaneous printed materials,DONG
+DABD,Expenditures abroad by U.S. residents,DONG
+DREM,Less: Personal remittances in kind to nonresidents,DONG
+DTEN,Rental of tenant-occupied nonfarm housing (20),DHUT
+DOWN,Imputed rental of owner-occupied nonfarm housing (21),DHUT
+DFAR,Rental value of farm dwellings (22),DHUT
+DGRH,Group housing (23),DHUT
+DWRS,Water supply and sanitation (25),DHUT
+DELG,Electricity and gas,DHUT
+DPHY,Physician services (44),DHLC
+DDEN,Dental services (45),DHLC
+DPMS,Paramedical services (46),DHLC
+DHSP,Hospitals (51),DHLC
+DNRS,Nursing homes (52),DHLC
+DVMR,Motor vehicle maintenance and repair (60),DTRS
+DOVS,Other motor vehicle services (61),DTRS
+DGRD,Ground transportation (63),DTRS
+DAIT,Air transportation (64),DTRS
+DWAT,Water transportation (65),DTRS
+DMDF,Membership clubs and participant sports centers,DRCA
+DORS,"Amusement parks, campgrounds, and related recreational services",DRCA
+DADM,Admissions to specified spectator amusements,DRCA
+DMUS,Museums and libraries,DRCA
+DCTV,"Cable, satellite, and other live television services",DRCA
+DFDV,Photo processing,DRCA
+DPIC,Photo studios,DRCA
+DAPI,"Repair and rental of audio-visual, photographic, and information processing equipment",DRCA
+DVID,Video and audio streaming and rental,DRCA
+DCAS,Casino gambling,DRCA
+DLOT,Lotteries,DRCA
+DPAR,Pari-mutuel net receipts,DRCA
+DVET,Veterinary and other services for pets,DRCA
+DHOL,Package tours,DRCA
+DRRE,Maintenance and repair of recreational vehicles and sports equipment,DRCA
+DPMB,Purchased meals and beverages (102),DFSA
+DFOO,Food furnished to employees (including military) (103),DFSA
+DHOT,Hotels and motels,DFSA
+DSCH,Housing at schools,DFSA
+DIMP,Financial services furnished without payment (107),DIFS
+DOFI,"Financial service charges, fees, and commissions (108)",DIFS
+DLIF,Life insurance (110),DIFS
+DFIN,Net household insurance (111),DIFS
+DHIN,Net health insurance (112),DIFS
+DTIN,Net motor vehicle and other transportation insurance (116),DIFS
+DTCS,Telecommunication services (71),DOTS
+DPSS,Postal and delivery services (68),DOTS
+DINT,Internet access (72),DOTS
+DHED,Higher education (97),DOTS
+DNEH,"Nursery, elementary, and secondary schools (98)",DOTS
+DVED,Commercial and vocational schools (99),DOTS
+DGAL,Legal services,DOTS
+DPRO,Accounting and other business services,DOTS
+DUNS,Labor organization dues,DOTS
+DAXS,Professional association dues,DOTS
+DFUN,Funeral and burial services,DOTS
+DPCS,Personal care services,DOTS
+DCFS,Clothing and footwear services,DOTS
+DCHC,Child care,DOTS
+DSCW,Social assistance,DOTS
+DSAD,Social advocacy and civic and social organizations,DOTS
+DREL,Religious organizations' services to households,DOTS
+DGIV,Foundations and grantmaking and giving services to households,DOTS
+DDMS,Domestic services,DOTS
+DMSE,"Moving, storage, and freight services",DOTS
+DFRE,"Repair of furniture, furnishings, and floor coverings",DOTS
+DERE,Repair of household appliances,DOTS
+DMHS,Other household services,DOTS

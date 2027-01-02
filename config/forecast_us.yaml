@@ -1,0 +1,39 @@
+# Test bed for forecasting the US federal funds target rate. See report/forecast_proposal.md.
+split:
+  sample_start: "1959-01"
+  lags: [6, 9, 12]            # months
+  windows: [120, 144, 180]    # months
+  kappas: [0.1, 0.32]
+  exclude_from_fit: ["2020-04", "2021-12"]
+
+data:
+  first_month: "1983-12"      # first reference month; the target rate starts in September 1982
+  release_lag_days: 35        # days after a month ends before its spending data is assumed known
+
+test:
+  horizons: [3, 12]           # months ahead
+  start: "2000-01-01"         # first forecast date that is scored
+  min_train: 60               # outcomes needed before the first forecast
+  move: 0.125                 # a change smaller than this, in points, counts as a hold
+  floor: 0.125                # no forecast may go below this; midpoint of the 0 to 0.25 range
+  near_zero: 0.25             # target at or below this is reported separately
+
+# Fixed before any model was run on this data. Nothing here is tuned on the test period.
+models:
+  refit_every: 3              # months between refits; forecasts are still made every month
+  windows: [0, 180]           # months of training history; 0 uses all of it
+  seeds: {ridge: 1, forest: 5, boosting: 1}
+  forest: {trees: 100, min_leaf: 15, max_features: 0.5}
+  boosting: {trees: 120, depth: 2, learning_rate: 0.05, subsample: 0.7, min_leaf: 15}
+  confident: 0.9              # chance of a smaller error needed to call a result clear
+
+# Live record, fixed before the first forecast was saved. Any change to this file's settings
+# needs a new record path, because one record must use one method throughout.
+live:
+  path: record/forecast_us_live.csv
+  horizon: 3                  # months ahead
+  inputs: economy + yield     # inputs for the forest
+  window: 0                   # train on all history
+  max_age_days: 4             # refuse to save a forecast if the rate data is older than this
+  verdict_after: 36           # forecasts with known outcomes before the one and only verdict
+  block: 6                    # months per bootstrap block; neighbouring forecasts overlap

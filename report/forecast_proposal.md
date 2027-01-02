@@ -1,6 +1,9 @@
 # Proposal: forecasting central bank rate moves
 
-*Draft, 2 January 2027*
+*2 January 2027. Stages 1 to 4 are complete, and the
+[live record](#live-record) has begun. The demand/supply split did not
+reliably improve the forecasts; see [Progress](#progress). The recommendation below was written before the
+full build.*
 
 ## Recommendation
 
@@ -101,6 +104,80 @@ the probabilities. Results would be shown separately for 2008–15 and 2020–21
 **Why a live record matters.** The pilot has already looked at 2000 to 2026, so that period can no longer
 give a fully independent test. Forecasts logged in advance can.
 
+## Progress
+
+Decisions taken: the aim is to learn **whether the split helps**, and every model is run with and
+without the Treasury yield.
+
+**Stage 1, sound test bed: passed.** The benchmarks give identical scores when rerun. Forecasts are
+monthly, scored from January 2000 (321 dates at 3 months, 312 at 12 months). Error is relative to no
+change:
+
+| Benchmark | 3 months: error | 3 months: right call | 12 months: error | 12 months: right call |
+| --- | --- | --- | --- | --- |
+| No change | 1.00 | 54% | 1.00 | 52% |
+| Treasury yield rule | **0.72** | **73%** | **0.76** | **72%** |
+
+"Right call" is how often the most likely of cut, hold and hike was correct. The yield rule is the
+score to beat. It gives too little weight to holds at 3 months: 36% on average, when 57% happened.
+
+What changed from the pilot:
+
+- Rates are the target on the exact forecast date, not monthly averages.
+- Unemployment and CPI are the figures published at the time. The split still uses today's revised
+  spending data, because we do not have past versions of the detailed figures. This favours the split, so a
+  result that it does not help would be convincing, and a small gain would not.
+- No forecast may go below the lowest rate the Fed has set. This was fixed before any machine learning
+  model was run on the new data.
+- Training uses forecast dates from February 1985. The Fed's target rate series starts in 1982, and the
+  first usable year of published CPI figures is 1984.
+
+**Stage 2, monthly data: passed.** The pass mark, set beforehand, was that demand minus supply at every
+one of 18 settings should have a correlation of at least 0.8 with the median. The lowest was 0.93 over the
+whole period and 0.87 since 2000. With 131 categories, the median setting's correlation with the SF Fed is
+0.83 since 2000. One warning remains: from April to November 2026 this split has supply ahead by about 0.5
+to 0.9 points, while the SF Fed has the two level or demand slightly ahead.
+
+**Stage 3, models: did not pass.** The pass mark, set before the run, had two parts for the forest with the
+economy and yield inputs at 3 months, trained on all history. It had to beat no change with at least a 90%
+chance, which it did. Its error also had to be no higher than the yield rule's, which it narrowly missed:
+0.343 points against 0.341.
+
+Results at 3 months, economy and yield inputs, trained on all history (lower is better for error and log score):
+
+| Model | Error relative to no change | Chance of beating the yield rule on error | Log score | Right call |
+| --- | --- | --- | --- | --- |
+| Treasury yield rule | 0.72 | | 0.73 | 73% |
+| Random forest | 0.73 | 44% | **0.57** | **74%** |
+| Ridge | **0.68** | 88% | 0.61 | 70% |
+| Boosting | 0.72 | 52% | 0.60 | 73% |
+
+- **Size of the move:** no model clearly beat the yield rule. Without the yield as an input, every model did
+  worse than the rule (0.80 to 0.90). With only the last 15 years of training, all three models were also
+  behind it (0.74 to 0.78).
+- **Probabilities:** the forest's were better than the rule's. This was not the pass mark, and the rule's
+  probabilities are crude: it gives too little weight to holds. It is a lead to follow, not a result.
+- **12 months:** every model was clearly worse than the yield rule.
+
+**Stage 4, the split: no clear evidence that it helps.** The rule, also set before the run, was that the split
+helps only if it lowers the forest's 3-month error with at least a 90% chance in all four comparisons.
+One of the four reached that:
+
+| Forest at 3 months | Change in error from adding the split | Chance it helps | Seeds where it helped |
+| --- | --- | --- | --- |
+| Economy, all history | -1.7% | 92% | 5 of 5 |
+| Economy, last 15 years | +0.5% | 41% | 1 of 5 |
+| Economy + yield, all history | -0.6% | 74% | 3 of 5 |
+| Economy + yield, last 15 years | +1.8% | 17% | 0 of 5 |
+
+Across all three models and both horizons, adding the split raised the error in 19 of 24 comparisons and
+worsened the log score in 22 of 24. These comparisons share the same data, so they are not independent.
+The split also had the advantage of revised data. This does not show that the split is wrong as a description of
+inflation, only that it added no dependable forecasting value here beyond total inflation.
+
+**Known gap.** Spending data is assumed known 35 days after each month ends. Releases delayed by the
+late-2025 US government shutdown came later than that, so a few forecasts there see data early.
+
 ## Risks
 
 | Risk | Response |
@@ -122,10 +199,20 @@ rate, with two changes:
   that beats an Australian-only model. An Australian market rate would be needed as the benchmark; we
   have not yet confirmed a free source.
 
-## Decisions needed
+## Live record
 
-1. **Is the aim the best forecast, or learning whether the split helps?** We recommend the second: it is
-   original to this project and useful even if the answer is no.
-2. **Should market yields be an input?** We recommend running both versions. With yields is the stronger
-   forecast; without them shows what the economic data adds.
-3. **Approve stages 1 and 2?** They are needed whichever model is chosen.
+Stage 5 began on 2 January 2027. `infl forecast-record` downloads the latest data and adds one set of 3-month
+forecasts to [`record/forecast_us_live.csv`](../record/forecast_us_live.csv). These rules were fixed before
+the first forecast was saved:
+
+- **Models:** the forest with the economy and yield inputs trained on all history, the yield rule, and no
+  change. The split is not used as a separate input.
+- **Timing:** one set per month of spending data, dated to the last day with rate data. Saving is refused if
+  that data is more than 4 days old. Months that are missed cannot be filled in later.
+- **No edits:** rows are only added, and a change of settings needs a new file. The file must be committed to
+  git after each run, because git history is the evidence of when a forecast was made.
+- **Verdict:** given once, on the first 36 forecasts with known outcomes. The forest is better if its log
+  score beats the yield rule's with at least a 90% chance, worse at 10% or below, and otherwise not clear.
+
+With a forecast every month, the verdict would come in about March 2030. Forecasts overlap and the period may
+hold few changes of direction, so even then the evidence will be modest.

@@ -15,6 +15,7 @@ dependencies = [
     "typer>=0.12",
     "pyyaml>=6",
     "openpyxl>=3.1",
+    "scikit-learn>=1.5,<1.14",
 ]
 
 [dependency-groups]
@@ -45,3 +46,5 @@ select = ["E", "F", "I", "B", "UP", "N", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# "C" is renamed in scikit-learn 1.10 and goes in 1.14; the new name needs Python 3.12.
+filterwarnings = ["ignore:'C' was deprecated:FutureWarning"]

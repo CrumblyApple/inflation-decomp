@@ -25,3 +25,12 @@ panel_schema = pa.DataFrameSchema(
     unique=["date", "category"],
     coerce=True,
 )
+
+# Detailed monthly US categories are more volatile, so the limits on changes are wider.
+monthly_panel_schema = panel_schema.update_columns(
+    {
+        "date": {"dtype": "period[M]"},
+        "dlp": {"checks": pa.Check.in_range(-1.5, 1.5)},
+        "dlq": {"checks": pa.Check.in_range(-2.5, 2.5)},
+    }
+)

@@ -9,8 +9,10 @@ from infl.classify import AMBIGUOUS, DEMAND, SUPPLY
 PARTS = [DEMAND, SUPPLY, AMBIGUOUS]
 
 
-def contributions(labelled: pd.DataFrame) -> pd.DataFrame:
+def contributions(labelled: pd.DataFrame, periods: int = 4) -> pd.DataFrame:
     """Quarterly and year-ended contributions in percentage points.
+
+    `periods` is the number of observations in a year: 4 for quarterly data, 12 for monthly.
 
     `labelled` has date, weight, infl (percent) and label columns.
     Returns one row per quarter with columns demand, supply, ambiguous, total
@@ -26,5 +28,5 @@ def contributions(labelled: pd.DataFrame) -> pd.DataFrame:
     )
     q.columns.name = None
     q["total"] = q[PARTS].sum(axis=1)
-    ye = q.rolling(4).sum().add_suffix("_ye")
+    ye = q.rolling(periods).sum().add_suffix("_ye")
     return q.join(ye)

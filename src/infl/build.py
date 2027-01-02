@@ -91,7 +91,7 @@ def finish_panel(panel: pd.DataFrame, sample_start: str) -> pd.DataFrame:
     Split out so tests can build a panel from synthetic data.
     """
     panel = panel.dropna(subset=["nominal", "real"]).sort_values(["category", "date"]).copy()
-    panel = panel[panel["date"] >= pd.Period(sample_start, freq="Q")]
+    panel = panel[panel["date"] >= pd.Period(sample_start, freq=panel["date"].dt.freq)]
     panel["price"] = panel["nominal"] / panel["real"] * 100
     g = panel.groupby("category", group_keys=False)
     panel["dlp"] = g["price"].transform(lambda s: np.log(s).diff())

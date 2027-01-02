@@ -97,11 +97,57 @@ The average split is close at a cutoff of 0.1, but the balance between demand an
 given quarter is only loosely matched at any cutoff, and it changes with the lag and window
 settings. Treat single-quarter splits with caution. [`ISSUES.md`](ISSUES.md) has the details.
 
+## Largest drivers of demand and supply inflation (US)
+
+```bash
+uv run infl drivers                          # latest month; needs the download from `forecast-fetch`
+uv run infl drivers --reuse --month 2022-06  # rank another month from the saved results
+```
+
+This ranks 131 spending categories by how much each adds to year-ended demand and supply inflation, averaged
+over the 18 monthly settings. It saves `drivers_us_<month>.png` (top 10 on each side, with the range across
+settings) and `drivers_us_history.png` (15 broad groups since 2000) in `outputs/figures/`. Ambiguous price
+moves are not shown, so a category can matter for inflation and still be missing from both sides.
+
+## Forecasting US rate moves
+
+```bash
+uv run infl forecast-fetch         # about 4 minutes the first time
+uv run infl forecast-data          # about 1 minute; add --reuse-split to skip the split
+uv run infl forecast-benchmarks    # no change, and a one-year Treasury yield rule
+uv run infl forecast-models        # about 6 minutes, using 10 processor cores
+```
+
+This is a test bed for forecasting the federal funds target 3 and 12 months ahead. Each forecast uses
+only what was known on that date, except that the demand/supply split uses today's revised spending
+data. Settings are in [`config/forecast_us.yaml`](config/forecast_us.yaml). The
+[proposal](report/forecast_proposal.md) explains the design and the results so far.
+
+`forecast-models` runs a random forest, ridge and boosting with and without the split. On 2027-01-02 no model
+clearly beat the yield rule on the size of moves, and adding the split gave no dependable gain.
+
+`uv run infl forecast-chart` draws the results of `forecast-models` and the newest live forecast in
+`outputs/figures/`: `forecast_us_history.png`, `forecast_us_scores.png` and `forecast_us_latest.png`.
+
+### Live record
+
+```bash
+uv run infl forecast-record        # once a month, soon after the BEA's monthly spending release
+git add record && git commit -m "Record live forecast"
+```
+
+This downloads the latest data, saves 3-month forecasts to `record/forecast_us_live.csv`, and scores earlier
+ones once their outcome is known. Running it twice for the same month changes nothing. Changing anything in
+`config/forecast_us.yaml` needs a new record file, so one record never mixes two methods.
+
 ## Repository layout
 
 ```
 config/          run settings (baseline and robustness variants)
-src/infl/        fetch, build, var, classify, aggregate, benchmark, charts, cli, validate_us, sensitivity
+src/infl/        fetch, build, var, classify, aggregate, benchmark, charts, cli, validate_us, sensitivity,
+                 us_monthly, forecast, forecast_data, backtest, models, live,
+                 forecast_charts, drivers
+record/          live forecasts, added to each month and never edited
 tests/           unit tests and a simulated-shock recovery test
 notebooks/       exploration only
 report/          Quarto write-up
