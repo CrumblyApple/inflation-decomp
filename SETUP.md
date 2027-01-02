@@ -59,7 +59,7 @@ to see them.
 ```bash
 cd aus-inflation-drivers
 uv sync                  # creates .venv with Python 3.12 and every package
-uv run pytest            # 8 tests, all should pass in a few seconds
+uv run pytest            # all tests should pass in a few seconds
 uv run infl --help       # lists the commands
 ```
 

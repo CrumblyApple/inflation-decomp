@@ -14,13 +14,19 @@ data:
 model:
   lags: 4          # quarters of lags in each bivariate VAR
   window: 40
-  kappa: 0.32      # dead zone in residual standard deviations (about the RBA's 25% interval)
-  # Quarters left out of each window's fit and variance estimate (inclusive range).
+  kappa: 0.32      # dead zone in forecast standard errors (about the RBA's 25% interval)
+  # Quarters left out of each window's fit, as outcomes and as lags (inclusive range).
   exclude_from_fit: ["2020Q2", "2021Q4"]
 
 benchmark:
   test_start: "2024Q1"
   ar_lags: 4
+
+# `infl sensitivity` runs every combination of these in place of the model values above.
+sensitivity:
+  lags: [2, 3, 4]
+  windows: [40, 48, 60]
+  kappas: [0.1, 0.32]
 
 paths:
   raw: data/raw

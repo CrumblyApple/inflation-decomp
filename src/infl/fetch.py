@@ -23,7 +23,8 @@ def _stamp(path_dir: Path, name: str) -> Path:
 
 def latest(path_dir: Path, name: str) -> Path:
     """Most recent saved vintage of a raw file."""
-    files = sorted(path_dir.glob(f"{name}_*.parquet"))
+    # The digit keeps "hfce" from also matching "hfce_meta_<date>".
+    files = sorted(path_dir.glob(f"{name}_[0-9]*.parquet"))
     if not files:
         raise FileNotFoundError(f"No {name}_*.parquet in {path_dir}. Run `infl fetch` first.")
     return files[-1]

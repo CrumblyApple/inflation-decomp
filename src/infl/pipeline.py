@@ -84,7 +84,8 @@ def run_benchmark(cfg: Config) -> pd.DataFrame:
     return scores
 
 
-def run_chart(cfg: Config, start: str = "2015Q1") -> Path:
+def run_chart(cfg: Config, start: str = "2015Q1", events: charts.Events | None = None) -> Path:
     contrib = _read_periods(cfg.paths.processed / f"headline_{cfg.name}.parquet")
-    name = "headline.png" if cfg.name == "baseline" else f"headline_{cfg.name}.png"
-    return charts.headline_chart(contrib, cfg.paths.outputs / "figures" / name, start=start)
+    stem = "headline" if cfg.name == "baseline" else f"headline_{cfg.name}"
+    path = charts.figure_path(cfg.paths.outputs, stem, events)
+    return charts.headline_chart(contrib, path, start=start, events=events)

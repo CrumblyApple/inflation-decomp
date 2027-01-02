@@ -1,0 +1,20 @@
+# Events marked on charts by `--events`. Chosen by hand for context: they are not model
+# inputs, and a marker does not show that the event caused a move in inflation.
+us:
+  - {date: 2005-08-29, label: Hurricane Katrina}
+  - {date: 2008-09-15, label: Lehman Brothers collapse}
+  - {date: 2014-11-27, label: OPEC keeps output up as oil slumps}
+  - {date: 2020-03-11, label: COVID-19 declared a pandemic}
+  - {date: 2022-02-24, label: Russia invades Ukraine}
+  - {date: 2025-04-02, label: US "reciprocal" tariffs announced}
+  - {date: 2026-02-28, label: Iran war and Hormuz closure}
+
+australia:
+  - {date: 2000-07-01, label: GST introduced}
+  - {date: 2008-09-15, label: Lehman Brothers collapse}
+  - {date: 2011-02-03, label: Cyclone Yasi}
+  - {date: 2014-11-27, label: OPEC keeps output up as oil slumps}
+  - {date: 2020-03-11, label: COVID-19 declared a pandemic}
+  - {date: 2022-02-24, label: Russia invades Ukraine}
+  - {date: 2023-07-01, label: Energy bill rebates begin}
+  - {date: 2026-02-28, label: Iran war and Hormuz closure}

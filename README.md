@@ -7,9 +7,9 @@ and at a higher cost?
 This repo splits Australian household consumption inflation into **demand-driven**,
 **supply-driven** and **ambiguous** parts every quarter. It adapts
 [Shapiro (2022, SF Fed)](https://www.frbsf.org/research-and-insights/publications/working-papers/2022/10/decomposing-supply-and-demand-driven-inflation/)
-to ABS national accounts data. It reproduces the
+to ABS national accounts data, drawing on the
 [RBA's June 2023 estimate](https://www.rba.gov.au/publications/bulletin/2023/jun/estimating-the-relative-contributions-of-supply-and-demand-drivers-to-inflation-in-australia.html),
-then extends it through 2026.
+and runs through 2026. It is not a replication of the RBA model: see [Limitations](#limitations).
 
 ![Headline chart](outputs/figures/headline.png)
 
@@ -19,10 +19,11 @@ then extends it through 2026.
 
 1. For each household consumption category in ABS 5206.0, take the implicit price
    deflator (price) and the chain volume measure (quantity), seasonally adjusted.
-2. Fit a bivariate VAR in quarterly log changes (4 lags) on a rolling 48-quarter window.
-   Keep only the final quarter's residuals, so every label uses real-time information.
+2. Fit a bivariate VAR in quarterly log changes (4 lags) on the previous 48 quarters
+   and forecast the next one. The forecast error, divided by its standard error, is the surprise.
+   No label uses later quarters, but the data are today's revised figures, not first releases.
 3. Same-sign price and quantity surprises mean demand; opposite signs mean supply.
-   Surprises within 0.32 standard deviations of zero are labelled ambiguous.
+   Surprises within 0.32 standard errors of zero are labelled ambiguous.
 4. Weight each category's inflation by its previous-quarter spending share and add up by label.
 
 All settings live in [`config/baseline.yaml`](config/baseline.yaml). Robustness runs
@@ -49,11 +50,58 @@ Outputs:
 
 Run a robustness variant with `uv run infl all --skip-fetch -c config/robustness/kappa_0p0.yaml`.
 
+## Sensitivity to settings
+
+```bash
+uv run infl sensitivity                # after `infl build`
+uv run infl sensitivity --us           # same check on the data saved by `infl validate-us`
+```
+
+This reruns the decomposition at 18 settings (2, 3 or 4 lags; windows of 40, 48 or 60 quarters;
+cutoffs of 0.1 or 0.32). For each quarter it reports the range of results and how many runs have
+demand or supply ahead. The runs share the same data, so agreement means the answer does not
+hinge on the settings, not that it is certain. On US data, when all 18 runs agreed, they matched
+the SF Fed on which side leads in 41 of 50 quarters. It writes `outputs/sensitivity_<run>.csv`
+(summary), `outputs/sensitivity_<run>_runs.csv` (every run) and
+two charts in `outputs/figures/`: `sensitivity_<run>.png` (demand minus supply) and
+`demand_supply_<run>.png` (the two separately, above the RBA cash rate or US federal funds rate).
+
+## Marking major shocks
+
+Add `--events` to `infl chart`, `infl all`, `infl sensitivity` or `infl validate-us` to mark shocks
+such as COVID-19 on the charts. These are saved separately, with names ending in `_events.png`.
+Edit the list in [`config/events.yaml`](config/events.yaml). Markers give context only: they do not
+show that an event caused a move in inflation.
+
+## Validation on US data
+
+```bash
+uv run infl validate-us                # add --skip-fetch to reuse saved downloads
+```
+
+This runs the same method on US consumption data and compares it with the split the
+[SF Fed publishes](https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/),
+at ambiguity cutoffs of 0, 0.1 and the configured value. It writes `outputs/validation_us.csv`
+(scores), `outputs/validation_us_quarters.csv` (the quarterly figures behind them) and
+`outputs/figures/validation_us.png`.
+
+Results on 2027-01-02, year-ended percentage points, averaged over 1999Q1 to 2026Q3:
+
+| | Demand | Supply | Ambiguous | Correlation of demand minus supply with SF Fed |
+| --- | --- | --- | --- | --- |
+| SF Fed | 0.75 | 1.03 | 0.44 | |
+| This method, cutoff 0.1 | 0.75 | 1.08 | 0.37 | 0.46 |
+| This method, cutoff 0.32 (baseline) | 0.52 | 0.70 | 0.98 | 0.41 |
+
+The average split is close at a cutoff of 0.1, but the balance between demand and supply in a
+given quarter is only loosely matched at any cutoff, and it changes with the lag and window
+settings. Treat single-quarter splits with caution. [`ISSUES.md`](ISSUES.md) has the details.
+
 ## Repository layout
 
 ```
 config/          run settings (baseline and robustness variants)
-src/infl/        fetch, build, var, classify, aggregate, benchmark, charts, cli
+src/infl/        fetch, build, var, classify, aggregate, benchmark, charts, cli, validate_us, sensitivity
 tests/           unit tests and a simulated-shock recovery test
 notebooks/       exploration only
 report/          Quarto write-up
@@ -71,6 +119,8 @@ and checks that the method labels at least 80% of signed quarters correctly.
 ## Limitations
 
 - About 17 quarterly categories, against 129 monthly categories in the US work, so labels are noisier.
+- The RBA used CPI prices, log levels with time trends, and lags chosen by Hannan-Quinn. This repo
+  uses consumption deflators, log changes and 4 lags, so its numbers will not match the RBA's.
 - The sign rule identifies "at least a demand (or supply) shock", not structural causes.
 - Electricity rebates (2023 to 2026) and COVID quarters distort some series. See the robustness configs.
 - ABS revises national accounts every quarter. Raw downloads are kept with their date.
@@ -80,4 +130,5 @@ and checks that the method labels at least 80% of signed quarters correctly.
 Australian Bureau of Statistics, *Australian National Accounts: National Income,
 Expenditure and Product* (5206.0), and Reserve Bank of Australia cash rate data,
 downloaded with [`readabs`](https://pypi.org/project/readabs/). ABS material is
-licensed under CC BY 4.0.
+licensed under CC BY 4.0. The US check uses Bureau of Economic Analysis national accounts data
+and the Federal Reserve Bank of San Francisco's supply- and demand-driven PCE inflation data.

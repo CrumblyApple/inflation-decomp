@@ -40,6 +40,15 @@ class BenchmarkConfig:
 
 
 @dataclass(frozen=True)
+class SensitivityConfig:
+    """Settings `infl sensitivity` combines. Every combination is run."""
+
+    lags: tuple[int, ...] = (2, 3, 4)
+    windows: tuple[int, ...] = (40, 48, 60)
+    kappas: tuple[float, ...] = (0.1, 0.32)
+
+
+@dataclass(frozen=True)
 class Paths:
     raw: Path = Path("data/raw")
     processed: Path = Path("data/processed")
@@ -52,6 +61,7 @@ class Config:
     data: DataConfig = field(default_factory=DataConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     benchmark: BenchmarkConfig = field(default_factory=BenchmarkConfig)
+    sensitivity: SensitivityConfig = field(default_factory=SensitivityConfig)
     paths: Paths = field(default_factory=Paths)
 
 
@@ -68,5 +78,16 @@ def load_config(path: str | Path) -> Config:
             **{**model, "exclude_from_fit": tuple(model.get("exclude_from_fit", []))}
         ),
         benchmark=BenchmarkConfig(**raw.get("benchmark", {})),
+        sensitivity=SensitivityConfig(
+            **{k: tuple(v) for k, v in raw.get("sensitivity", {}).items()}
+        ),
         paths=Paths(**{k: Path(v) for k, v in raw.get("paths", {}).items()}),
     )
+
+
+def load_events(
+    country: str, path: str | Path = "config/events.yaml"
+) -> list[tuple[pd.Timestamp, str]]:
+    """Dated events to mark on charts for `us` or `australia`, in date order."""
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return sorted((pd.Timestamp(e["date"]), str(e["label"])) for e in raw[country])

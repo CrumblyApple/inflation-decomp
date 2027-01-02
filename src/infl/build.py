@@ -20,16 +20,21 @@ import pandas as pd
 import readabs as ra
 
 MEASURE_PATTERN = re.compile(
-    r"^(?P<category>.+?)\s*:\s*(?P<measure>Chain volume measures|Current prices)\b",
+    r"^(?P<category>.+?)\s*:\s*(?P<measure>Chain volume measures|Current prices)\s*;?\s*$",
     re.IGNORECASE,
 )
-TOTAL_PATTERN = re.compile(r"total|final consumption expenditure", re.IGNORECASE)
+# Totals, and the net overseas adjustment, which can be negative and so has no log change.
+NON_CATEGORY_PATTERN = re.compile(
+    r"total|final consumption expenditure|net expenditure overseas", re.IGNORECASE
+)
 
 
 def match_series(meta: pd.DataFrame, series_type: str) -> pd.DataFrame:
     """Find one current-price and one chain-volume series per category.
 
     Returns a frame with columns category, measure ('nominal' or 'real') and series_id.
+    Only level series match, not percentage changes. Raises if nothing matches, or if a
+    category has more than one candidate series for a measure.
     Run `infl inspect` to check the result against the ABS table before modelling.
     """
     mc = ra.metacol
@@ -40,11 +45,16 @@ def match_series(meta: pd.DataFrame, series_type: str) -> pd.DataFrame:
         if not m:
             continue
         category = m["category"].strip(" ;")
-        if TOTAL_PATTERN.search(category):
+        if NON_CATEGORY_PATTERN.search(category):
             continue
         measure = "real" if m["measure"].lower().startswith("chain") else "nominal"
         rows.append({"category": category, "measure": measure, "series_id": r[mc.id]})
-    out = pd.DataFrame(rows).drop_duplicates(["category", "measure"])
+    if not rows:
+        raise ValueError(f"No {series_type!r} series match MEASURE_PATTERN. Check the metadata.")
+    out = pd.DataFrame(rows).drop_duplicates()
+    clash = out[out.duplicated(["category", "measure"], keep=False)]
+    if not clash.empty:
+        raise ValueError(f"More than one series per category and measure:\n{clash.to_string()}")
     complete = out.groupby("category")["measure"].nunique() == 2
     return out[out["category"].isin(complete[complete].index)].reset_index(drop=True)
 
